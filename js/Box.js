@@ -177,24 +177,15 @@ export class Box {
 	/**
 	* @param {Box} box
 	* @param {Point} velocity
+	* @return {Box} pos is the diff to our direction, dim is the diff to the opposite side
 	**/
 	overlap(box, velocity) {
 		/** @type {Point} */
-		let diff = new Point();
-		if (velocity.x > 0) {
-			//going right
-			diff.x = this.w() - box.x();
-		} else {
-			//going left
-			diff.x = this.x() - box.w();
-		}
-		if (velocity.y > 0) {
-			//going down
-			diff.y = this.h() - box.y();
-		} else {
-			//going up
-			diff.y = this.y() - box.h();
-		}
+		let diff = new Box();
+		diff.pos.x = this.w() - box.x();
+		diff.dim.x = this.x() - box.w();
+		diff.pos.y = this.h() - box.y();
+		diff.dim.y = this.y() - box.h();
 		return diff;
 	}
 

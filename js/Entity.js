@@ -103,6 +103,7 @@ export class Entity {
 	 * @param {Entity} entity
 	 */
 	collide(entity) {
+		let deltaVelocityX = this.deltaVelocity.x;
 		Point.colliderFrame.x = this.deltaVelocity.x;
 		Point.colliderFrame.y = this.deltaVelocity.y;
 
@@ -115,17 +116,27 @@ export class Entity {
 		//Do intersect with just the x movement
 		[innerBoxIndex, outerBoxIndex] = this.intersects(entity);
 		if (innerBoxIndex !== null) {
-			let overlap = this.boxes[outerBoxIndex].overlap(entity.boxes[innerBoxIndex], this.deltaVelocity);
-			if (Math.abs(overlap.y) > 10 && overlap.x > 0.1) {
-				if (this.deltaVelocity.x > 0) {
-					this.connections.RIGHT.push(entity);
-				} else {
-					this.connections.LEFT.push(entity);
-				}
-				this.velocity.x = 0;
-				this.deltaVelocity.x -= overlap.x;
+			let overlap = this.boxes[outerBoxIndex].overlap(entity.boxes[innerBoxIndex]);
+			console.log(overlap.pos.y)
+			let overLapDirection = 0.0;
+			if (this.deltaVelocity.x > 0) {
+				overLapDirection = overlap.pos.x;
 			} else {
-				this.deltaVelocity.y -= overlap.y;
+				overLapDirection = overlap.dim.x;
+			}
+			if (overLapDirection > 0.1) {
+				if (overlap.pos.y > 20) {
+					if (this.deltaVelocity.x > 0) {
+						this.connections.RIGHT.push(entity);
+					} else {
+						this.connections.LEFT.push(entity);
+					}
+					this.velocity.x = 0;
+					this.deltaVelocity.x -= overLapDirection;
+				} else if (overlap.pos.y < 10) {
+					//Here we want to see if they overlap to a point of being able to step up onto it
+					this.deltaVelocity.y -= overlap.pos.y;
+				}
 			}
 		}
 
@@ -136,15 +147,21 @@ export class Entity {
 
 		[innerBoxIndex, outerBoxIndex] = this.intersects(entity);
 		if (innerBoxIndex !== null) {
-			let overlap = this.boxes[outerBoxIndex].overlap(entity.boxes[innerBoxIndex], this.deltaVelocity);
-			if (Math.abs(overlap.x * overlap.y) > 0.2) {
+			let overlap = this.boxes[outerBoxIndex].overlap(entity.boxes[innerBoxIndex]);
+			let overLapDirection = 0.0;
+			if (this.deltaVelocity.y > 0) {
+				overLapDirection = overlap.pos.y;
+			} else {
+				overLapDirection = overlap.dim.y;
+			}
+			if (overLapDirection > 0.1 && (overlap.pos.x > 3 || overlap.dim.x < 3)) {
 				if (this.deltaVelocity.y > 0) {
 					this.connections.DOWN.push(entity);
 				} else {
 					this.connections.UP.push(entity);
 				}
 				this.velocity.y = 0;
-				this.deltaVelocity.y -= overlap.y;
+				this.deltaVelocity.y -= overLapDirection;
 			}
 		}
 
